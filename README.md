@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# InvestoXpert Homepage — Frontend Assignment
 
-## Getting Started
+A responsive implementation of the **InvestoXpert** homepage built with **Next.js (App Router)**, **TypeScript**, and **Tailwind CSS**.
 
-First, run the development server:
+## Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Framework:** Next.js 16.5 (App Router, Turbopack)
+- **Language:** TypeScript & React 19
+- **Styling:** Tailwind CSS v4 (`@theme inline` design tokens in `app/globals.css`)
+- **Typography:** `Poppins`, `Inter`, `Manrope`, `Geist`, and `Geist_Mono` loaded via `next/font/google`
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Setup Instructions
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. **Run the development server**
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-To learn more about Next.js, take a look at the following resources:
+3. **Build for production**
+   ```bash
+   npm run build
+   npm run start
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. **Typecheck & Lint**
+   ```bash
+   npx tsc --noEmit
+   npx eslint app components/home lib
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Implementation Approach
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 1. Server-Side Rendering (SSR) & Next.js App Router
+- **Server Components by Default:** `app/page.tsx` and non-interactive sections (`TrustedDevelopersBar`, `ExploreMarketsSection`, `AwardsSection`, `ConsultationBanner`, `WhyTrustSection`, `PresenceSection`, `PastEventsSection`, `InvestmentJourneySection`, `CoreValuesSection`, `ConnectionBanner`, and `Footer`) are **React Server Components (RSCs)**. They render on the server without shipping unnecessary component JavaScript to the client, improving First Contentful Paint (FCP) and SEO.
+- **Minimal Client Boundaries (`"use client"`):** Only sections requiring browser state or interactivity are marked `"use client"`:
+  - `HeroSection` — 3-second background image slideshow, `Buy` / `Rent` / `AI` search tabs, and property-type dropdown.
+  - `FeaturedProjectsSection` — Category filter pills (`Newest`, `Highest ROI`, `Luxury`, `Ready To Move`, `Under construction`).
+  - `MarketIntelligenceSection` — Carousel prev/next controls.
+  - `VideoTestimonialsSection` — Active story switcher and dot navigation.
+  - `FaqSection` — Interactive FAQ accordion.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 2. Design Fidelity & Asset Management
+- **Typography & Tokens:** `app/layout.tsx` configures Google Fonts with CSS variables, and `app/globals.css` maps `--font-sans`, `--font-poppins`, `--font-inter`, `--font-manrope`, and the brand accent `#e51a4b`.
+- **Self-Hosted Assets:** All images, developer logos, and SVG icons from the Figma design are stored locally in `public/figma/` and referenced from typed data structures in `lib/homepage-data.ts`.
+
+### 3. Responsive Design
+- Mobile-first grid and flex layouts adapt across **mobile**, **tablet** (`sm:`, `md:`), and **desktop** (`lg:`, `xl:`) viewports within a `1440px` max-width container.
+- Sections with complex desktop compositions—such as `ConsultationBanner` (full-bleed banner on desktop, crisp overlaid text + CTA on mobile/tablet) and `InvestmentJourneySection` (6-step alternating timeline with a center connector on desktop, stacked cards on mobile)—adapt cleanly without horizontal overflow.
