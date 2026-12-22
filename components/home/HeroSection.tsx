@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Building2 } from "lucide-react";
 import { HERO_ASSETS } from "@/lib/homepage-data";
 
 const SEARCH_TABS = ["Buy", "Rent", "AI"] as const;
@@ -139,7 +140,10 @@ export function HeroSection() {
                   onClick={() => setTypeMenuOpen((prev) => !prev)}
                   className="flex items-center justify-between gap-2 text-left text-[14px] font-medium text-[#32353b] cursor-pointer"
                 >
-                  <span>{propertyType}</span>
+                  <span className="flex items-center gap-2">
+                    <Building2 className="h-4 w-4 text-[#32353b]/70 shrink-0" />
+                    <span>{propertyType}</span>
+                  </span>
                   <img
                     src={HERO_ASSETS.chevronDown}
                     alt=""
