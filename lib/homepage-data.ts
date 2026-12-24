@@ -129,8 +129,8 @@ export const PROJECT_FILTERS = [
   "Under construction",
 ] as const;
 
-export const FEATURED_PROJECTS: FeaturedProject[] = [
-  {
+export const FEATURED_PROJECTS2: FeaturedProject[] = [
+   {
     id: "samsara-vilasa-2",
     title: "Samsara Vilasa 2.0",
     location: "Sector 63, Gurgaon",
@@ -147,22 +147,6 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     isPrimaryCta: true,
   },
   {
-    id: "ace-the-nest-noida",
-    title: "Ace The Nest Noida",
-    location: "Sector 22A, Greater Noida",
-    price: "₹ 55 Lakhs*",
-    priceSuffix: "Onwards",
-    bhk: "1 BHK residences",
-    possession: "Possession: Dec 2026",
-    score: "9.5/10",
-    tag: "New Launch",
-    category: "Newest",
-    city: "Noida",
-    image: "/figma/e49997e6bc44224c.png",
-    developerLogo: "/figma/ecbf942ad8b984e1.png",
-    highlightScore: true,
-  },
-  {
     id: "m3m-capital-gurgaon",
     title: "M3M Capital Gurgaon",
     location: "Sector 113, Gurugram",
@@ -176,23 +160,72 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     city: "Gurgaon",
     image: "/figma/e9b2dfb9fea44ed0.png",
     developerLogo: "/figma/afc2939529372582.svg",
-  },
-  {
-    id: "emaar-urban-oasis",
-    title: "Emaar Urban Oasis",
-    location: "Sector 71, Gurgaon",
-    price: "₹ 4 Cr*",
-    priceSuffix: "Onwards",
-    bhk: "3,4 BHK residences",
-    possession: "Possession: Dec 2027",
-    score: "9.5/10",
-    tag: "High ROI",
-    category: "Highest ROI",
-    city: "Gurgaon",
-    image: "/figma/acbf983a9a051065.png",
-    developerLogo: "/figma/afc2939529372582.svg",
-  },
+  }, 
 ];
+// export const FEATURED_PROJECTS: FeaturedProject[] = [
+//   {
+//     id: "samsara-vilasa-2",
+//     title: "Samsara Vilasa 2.0",
+//     location: "Sector 63, Gurgaon",
+//     price: "₹ 4.97 Cr*",
+//     priceSuffix: "Onwards",
+//     bhk: "3,4 BHK",
+//     possession: "Possession: Dec 2027",
+//     score: "9.2/10",
+//     tag: "Luxury",
+//     category: "Luxury",
+//     city: "Gurgaon",
+//     image: "/figma/aaecf569ecf7a59a.png",
+//     developerLogo: "/figma/d1d7494cc320fb46.png",
+//     isPrimaryCta: true,
+//   },
+//   {
+//     id: "ace-the-nest-noida",
+//     title: "Ace The Nest Noida",
+//     location: "Sector 22A, Greater Noida",
+//     price: "₹ 55 Lakhs*",
+//     priceSuffix: "Onwards",
+//     bhk: "1 BHK residences",
+//     possession: "Possession: Dec 2026",
+//     score: "9.5/10",
+//     tag: "New Launch",
+//     category: "Newest",
+//     city: "Noida",
+//     image: "/figma/e49997e6bc44224c.png",
+//     developerLogo: "/figma/ecbf942ad8b984e1.png",
+//     highlightScore: true,
+//   },
+//   {
+//     id: "m3m-capital-gurgaon",
+//     title: "M3M Capital Gurgaon",
+//     location: "Sector 113, Gurugram",
+//     price: "₹ 2.93 Cr*",
+//     priceSuffix: "Onwards",
+//     bhk: "2,4 BHK residences",
+//     possession: "Possession: Dec 2026",
+//     score: "9.8/10",
+//     tag: "Premium",
+//     category: "Ready To Move",
+//     city: "Gurgaon",
+//     image: "/figma/e9b2dfb9fea44ed0.png",
+//     developerLogo: "/figma/afc2939529372582.svg",
+//   },
+//   {
+//     id: "emaar-urban-oasis",
+//     title: "Emaar Urban Oasis",
+//     location: "Sector 71, Gurgaon",
+//     price: "₹ 4 Cr*",
+//     priceSuffix: "Onwards",
+//     bhk: "3,4 BHK residences",
+//     possession: "Possession: Dec 2027",
+//     score: "9.5/10",
+//     tag: "High ROI",
+//     category: "Highest ROI",
+//     city: "Gurgaon",
+//     image: "/figma/acbf983a9a051065.png",
+//     developerLogo: "/figma/afc2939529372582.svg",
+//   },
+// ];
 
 export const MARKET_CITIES: MarketCity[] = [
   {
@@ -436,7 +469,7 @@ export const PRESENCE_STATS = [
     sublabel: "Strong footprint. Local expertise. National reach.",
     icon: "/figma/a3bd80e7a9077d5f.svg",
   },
-];
+ ];
 
 export const VIDEO_TESTIMONIALS: VideoTestimonial[] = [
   {

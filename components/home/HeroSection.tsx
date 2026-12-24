@@ -1,21 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Building2 } from "lucide-react";
+import { Building2, Loader2, MapPin } from "lucide-react";
 import { HERO_ASSETS } from "@/lib/homepage-data";
+import { fetchSuggestions, type ApiSuggestItem } from "@/lib/mock-api";
+import { useProjectsFilter } from "@/components/home/ProjectsFilterContext";
 
 const SEARCH_TABS = ["Buy", "Rent", "AI"] as const;
 type SearchTab = (typeof SEARCH_TABS)[number];
 
-const PROPERTY_TYPES = ["Residential", "Commercial", "Plots", "Luxury Villas"];
+const PROPERTY_TYPES = [
+  { label: "Residential", value: "residential" },
+  { label: "Commercial", value: "commercial" },
+  { label: "Plots", value: "plot" },
+  { label: "All Types", value: "" },
+] as const;
 
 export function HeroSection() {
+  const { applySearch, setSelectedProjectId } = useProjectsFilter();
   const [activeTab, setActiveTab] = useState<SearchTab>("Buy");
-  const [propertyType, setPropertyType] = useState("Residential");
+  const [propertyType, setPropertyType] = useState<(typeof PROPERTY_TYPES)[number]>(
+    PROPERTY_TYPES[0]
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [typeMenuOpen, setTypeMenuOpen] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
+
+  const [suggestions, setSuggestions] = useState<ApiSuggestItem[]>([]);
+  const [suggestLoading, setSuggestLoading] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const suggestBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -24,16 +39,87 @@ export function HeroSection() {
     return () => clearInterval(interval);
   }, []);
 
-  const handleBrowse = (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        suggestBoxRef.current &&
+        !suggestBoxRef.current.contains(event.target as Node)
+      ) {
+        setSuggestOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed.length < 2) {
+      setSuggestions([]);
+      setSuggestLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setSuggestLoading(true);
+
+    const timer = setTimeout(async () => {
+      try {
+        const items = await fetchSuggestions(trimmed, 8, controller.signal);
+        setSuggestions(items);
+        setSuggestOpen(true);
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") {
+          setSuggestions([]);
+        }
+      } finally {
+        setSuggestLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery]);
+
+  const scrollToProjects = () => {
     const el = document.getElementById("featured-projects");
     el?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const handleBrowse = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSuggestOpen(false);
+    applySearch({
+      city: searchQuery.trim() ? "" : undefined,
+      type: propertyType.value,
+      query: searchQuery.trim(),
+    });
+    scrollToProjects();
+  };
+
+  const handleSelectSuggestion = (item: ApiSuggestItem) => {
+    setSuggestOpen(false);
+    if (item.type === "project" && item.params.id) {
+      setSearchQuery(item.label);
+      setSelectedProjectId(item.params.id);
+      return;
+    }
+
+    setSearchQuery(item.label);
+    applySearch({
+      city: item.params.city ?? "",
+      type: propertyType.value,
+      query: item.params.q ?? "",
+    });
+    scrollToProjects();
+  };
+
   return (
-    <header className="relative flex flex-col w-full min-h-[540px] sm:min-h-[580px] lg:h-[640px] xl:h-[680px] overflow-hidden bg-black">
+    <header className="relative flex flex-col w-full min-h-[540px] sm:min-h-[580px] lg:h-[640px] xl:h-[680px] bg-black">
       {/* Layered Hero Background Slideshow (3s per image) */}
-      <div className="absolute inset-0 pointer-events-none select-none">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
         {HERO_ASSETS.heroImages.map((src, idx) => (
           <img
             key={src}
@@ -74,7 +160,7 @@ export function HeroSection() {
       </nav>
 
       {/* Hero Copy + Search Widget */}
-      <div className="relative z-10 mx-auto flex flex-1 w-full max-w-[1440px] flex-col justify-between px-5 pt-6 pb-5 sm:px-10 md:px-16 lg:px-[140px] lg:pt-10 lg:pb-6">
+      <div className="relative z-30 mx-auto flex flex-1 w-full max-w-[1440px] flex-col justify-between px-5 pt-6 pb-5 sm:px-10 md:px-16 lg:px-[140px] lg:pt-10 lg:pb-6">
         {/* Headline & Subtext */}
         <div className="max-w-[440px] text-white space-y-2.5 sm:space-y-3">
           <p className="text-[11px] sm:text-[13px] font-medium uppercase tracking-wide text-white/90">
@@ -131,7 +217,7 @@ export function HeroSection() {
           >
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-3">
               {/* Type Selector */}
-              <div className="relative flex flex-col gap-0.5 lg:min-w-[140px]">
+              <div className="relative flex flex-col gap-0.5 lg:min-w-[160px]">
                 <label className="text-[11px] font-medium text-[#32353b]/70">
                   Type
                 </label>
@@ -142,7 +228,7 @@ export function HeroSection() {
                 >
                   <span className="flex items-center gap-2">
                     <Building2 className="h-4 w-4 text-[#32353b]/70 shrink-0" />
-                    <span>{propertyType}</span>
+                    <span>{propertyType.label}</span>
                   </span>
                   <img
                     src={HERO_ASSETS.chevronDown}
@@ -154,22 +240,22 @@ export function HeroSection() {
                 </button>
 
                 {typeMenuOpen && (
-                  <div className="absolute left-0 top-full z-30 mt-2 w-48 rounded-lg border border-neutral-200 bg-white py-1 shadow-lg">
+                  <div className="absolute left-0 top-full z-40 mt-2 w-48 rounded-lg border border-neutral-200 bg-white py-1 shadow-lg">
                     {PROPERTY_TYPES.map((type) => (
                       <button
-                        key={type}
+                        key={type.label}
                         type="button"
                         onClick={() => {
                           setPropertyType(type);
                           setTypeMenuOpen(false);
                         }}
                         className={`block w-full px-4 py-2 text-left text-xs transition hover:bg-neutral-100 cursor-pointer ${
-                          propertyType === type
+                          propertyType.label === type.label
                             ? "font-semibold text-[#e51a4b]"
                             : "text-[#32353b]"
                         }`}
                       >
-                        {type}
+                        {type.label}
                       </button>
                     ))}
                   </div>
@@ -180,8 +266,8 @@ export function HeroSection() {
               <div className="hidden lg:block h-8 w-px bg-neutral-200 shrink-0" />
               <div className="h-px w-full bg-neutral-200 lg:hidden" />
 
-              {/* Where / Search Input */}
-              <div className="flex flex-1 flex-col gap-0.5 lg:px-2">
+              {/* Where / Search Input with Live /api/suggest Autocomplete */}
+              <div ref={suggestBoxRef} className="relative flex flex-1 flex-col gap-0.5 lg:px-2">
                 <label
                   htmlFor="hero-where-input"
                   className="text-[11px] font-medium text-[#32353b]/70"
@@ -198,16 +284,72 @@ export function HeroSection() {
                     id="hero-where-input"
                     type="text"
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onFocus={() => {
+                      if (suggestions.length > 0) setSuggestOpen(true);
+                    }}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      if (e.target.value.trim().length >= 2) {
+                        setSuggestOpen(true);
+                      } else {
+                        setSuggestOpen(false);
+                      }
+                    }}
                     placeholder="Search by location, project, builder, PIN code, or ask AI..."
                     className="w-full bg-transparent text-[11px] sm:text-[12px] text-[#32353b] placeholder:text-black/50 focus:outline-none"
+                    autoComplete="off"
                   />
-                  <img
-                    src={HERO_ASSETS.aiSparkleSmall}
-                    alt=""
-                    className="h-3.5 w-3 shrink-0 hidden sm:block"
-                  />
+                  {suggestLoading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#e51a4b] shrink-0" />
+                  ) : (
+                    <img
+                      src={HERO_ASSETS.aiSparkleSmall}
+                      alt=""
+                      className="h-3.5 w-3 shrink-0 hidden sm:block"
+                    />
+                  )}
                 </div>
+
+                {/* Autocomplete Dropdown */}
+                {suggestOpen && searchQuery.trim().length >= 2 && (
+                  <div className="absolute left-0 right-0 top-full z-50 mt-3 max-h-72 overflow-y-auto rounded-lg border border-neutral-200 bg-white py-1.5 shadow-xl">
+                    {suggestLoading && suggestions.length === 0 ? (
+                      <div className="flex items-center gap-2 px-4 py-3 text-xs text-neutral-500">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#e51a4b]" />
+                        <span>Searching properties &amp; locations...</span>
+                      </div>
+                    ) : suggestions.length === 0 ? (
+                      <div className="px-4 py-3 text-xs text-neutral-500">
+                        No matches for &ldquo;{searchQuery.trim()}&rdquo;. Press Browse Properties
+                        to search all listings.
+                      </div>
+                    ) : (
+                      suggestions.map((item) => (
+                        <button
+                          key={`${item.type}-${item.id}`}
+                          type="button"
+                          onClick={() => handleSelectSuggestion(item)}
+                          className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition hover:bg-neutral-50 cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <MapPin className="h-3.5 w-3.5 text-[#e51a4b] shrink-0" />
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-medium text-[#222]">
+                                {item.label}
+                              </p>
+                              <p className="truncate text-[10px] text-neutral-500">
+                                {item.sublabel}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="rounded bg-neutral-100 px-2 py-0.5 text-[10px] font-medium capitalize text-neutral-600 shrink-0">
+                            {item.type}
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Submit Button */}

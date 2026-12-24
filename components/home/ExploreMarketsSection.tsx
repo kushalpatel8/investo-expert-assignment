@@ -1,6 +1,21 @@
-import { MARKET_CITIES } from "@/lib/homepage-data";
+"use client";
 
-export function ExploreMarketsSection() {
+import type { ApiCity } from "@/lib/mock-api";
+import { useProjectsFilter } from "@/components/home/ProjectsFilterContext";
+
+interface ExploreMarketsSectionProps {
+  cities: ApiCity[];
+}
+
+export function ExploreMarketsSection({ cities }: ExploreMarketsSectionProps) {
+  const { setCity } = useProjectsFilter();
+
+  const handleExploreCity = (slug: string) => {
+    setCity(slug);
+    const el = document.getElementById("featured-projects");
+    el?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <section className="mx-auto w-full max-w-[1440px] px-5 py-14 sm:px-10 lg:px-[160px] lg:py-[100px]">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -16,17 +31,20 @@ export function ExploreMarketsSection() {
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-[10px]">
-        {MARKET_CITIES.map((city) => (
+        {cities.map((city) => (
           <article
-            key={city.name}
+            key={city.slug}
             className="group overflow-hidden rounded-[4px] bg-white shadow-[0px_13px_22px_rgba(0,0,0,0.06),0px_1px_4px_rgba(0,0,0,0.06)] transition hover:-translate-y-1"
           >
-            <div className="h-[140px] sm:h-[124px] w-full overflow-hidden">
+            <div className="relative h-[140px] sm:h-[124px] w-full overflow-hidden">
               <img
                 src={city.image}
                 alt={city.name}
                 className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
               />
+              <span className="absolute right-2 top-2 rounded bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
+                {city.projectCount} Projects
+              </span>
             </div>
 
             <div className="p-4 space-y-2">
@@ -36,18 +54,19 @@ export function ExploreMarketsSection() {
                 <span className="font-light text-[#8d8d8d]">Avg Price</span>
                 <span className="font-medium text-[#474248]">
                   <span className="font-[family-name:var(--font-inter)] font-light">₹</span>{" "}
-                  {city.avgPrice}/{" "}
+                  {city.avgPricePerSqft.toLocaleString("en-IN")}/{" "}
                   <span className="text-[#abaaaa]">sq. ft.</span>
                 </span>
               </div>
 
-              <a
-                href="#featured-projects"
-                className="mt-1 flex w-full items-center justify-between rounded-[4px] border border-[#d9d9d9] px-3 py-1.5 text-[12px] font-medium text-[#a4a4a4] transition hover:border-[#e51a4b] hover:text-[#e51a4b]"
+              <button
+                type="button"
+                onClick={() => handleExploreCity(city.slug)}
+                className="mt-1 flex w-full items-center justify-between rounded-[4px] border border-[#d9d9d9] px-3 py-1.5 text-[12px] font-medium text-[#a4a4a4] transition hover:border-[#e51a4b] hover:text-[#e51a4b] cursor-pointer"
               >
                 <span>Explore {city.name}</span>
                 <img src="/figma/392abe05c97223bb.svg" alt="" className="h-[8px] w-[10px]" />
-              </a>
+              </button>
             </div>
           </article>
         ))}
